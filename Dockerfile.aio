@@ -13,7 +13,7 @@ RUN apk add --no-cache mariadb mariadb-client nginx tini bash su-exec libcap cur
  && addgroup -S helenatrix && adduser -S -G helenatrix helenatrix \
  && mkdir -p /run/nginx /run/mysqld /app \
  && ln -s /data/tls /etc/helenatrix-tls && ln -s /data/web /var/lib/helenatrix-web \
- && for dir in config storage uploads ftp backups external-storage external-backups updates; do ln -s /data/$dir /app/$dir; done
+ && for dir in config storage uploads ftp backups external-storage external-backups; do ln -s /data/$dir /app/$dir; done
 COPY --from=builder /server /usr/local/bin/helenatrix-server
 RUN setcap cap_net_bind_service=+ep /usr/local/bin/helenatrix-server
 COPY LICENSE /usr/share/licenses/helenatrix/LICENSE

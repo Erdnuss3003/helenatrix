@@ -11,7 +11,6 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-	"time"
 
 	adminapi "helenatrix/internal/api"
 	"helenatrix/internal/auditlog"
@@ -21,7 +20,6 @@ import (
 	managedsftp "helenatrix/internal/sftpserver"
 	remotesyslog "helenatrix/internal/syslog"
 	"helenatrix/internal/tftp"
-	"helenatrix/internal/updatecheck"
 )
 
 var version = "v0.6.0.5"
@@ -45,12 +43,6 @@ func main() {
 	storagesPath := flag.String("storages", "./config/storages.json", "persistent storage and cross-protocol access policy")
 	storageAllowedRoots := flag.String("storage-allowed-roots", "", "comma-separated directories below which managed storages may be created")
 	auditPath := flag.String("audit-log", "./config/service-audit.jsonl", "persistent service audit log")
-	updateManifestURL := flag.String("update-manifest-url", "", "HTTPS URL of the Helenatrix update manifest")
-	updateChannel := flag.String("update-channel", "stable", "update channel (stable or lab)")
-	updateToken := flag.String("update-token", "", "bearer token for the Helenatrix update service")
-	updatePublicKey := flag.String("update-public-key", "", "base64 encoded Ed25519 update signing public key")
-	updateStagingDir := flag.String("update-staging-dir", "./updates", "directory for verified staged update artifacts")
-	updateAllowHTTP := flag.Bool("update-allow-http", false, "allow HTTP update service URLs for isolated lab environments")
 	flag.Parse()
 
 	bootstrapLogger := log.New(os.Stdout, "tftp: ", log.Ldate|log.Ltime|log.Lmicroseconds)
@@ -221,27 +213,6 @@ func main() {
 	if err != nil {
 		bootstrapLogger.Fatal(err)
 	}
-	updateChecker, err := updatecheck.NewSecure(updatecheck.Options{
-		InstallationID: identityManager.ID(),
-		CurrentVersion: version, ManifestURL: *updateManifestURL, Channel: *updateChannel,
-		Token: *updateToken, PublicKey: *updatePublicKey, StagingDir: *updateStagingDir, AllowHTTP: *updateAllowHTTP,
-	})
-	if err != nil {
-		bootstrapLogger.Fatal(err)
-	}
-	apiServer.SetUpdateChecker(updateChecker)
-	updateLocation, err := time.LoadLocation("Europe/Berlin")
-	if err != nil {
-		bootstrapLogger.Fatal(err)
-	}
-	updateConfiguration, err := adminapi.LoadBackupAutomation(*configPath)
-	if err != nil {
-		bootstrapLogger.Fatal(err)
-	}
-	updateChecker.SetSchedule(updateConfiguration.UpdateSchedule())
-	go updateChecker.RunDaily(ctx, updateLocation, func(err error) {
-		logger.Printf("scheduled update check failed: %v", err)
-	})
 	audit, err := auditlog.Open(*auditPath, 5000)
 	if err != nil {
 		bootstrapLogger.Fatal(err)

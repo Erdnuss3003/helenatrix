@@ -18,7 +18,6 @@ import (
 	"time"
 
 	"helenatrix/internal/tftp"
-	"helenatrix/internal/updatecheck"
 )
 
 func newTestAPI(t *testing.T) (*Server, *tftp.Server) {
@@ -59,17 +58,32 @@ func TestStatusEndpoint(t *testing.T) {
 	}
 }
 
-func TestUpdateEndpointWithoutConfiguredSource(t *testing.T) {
+func TestNoUpdateOrLicenseRoutes(t *testing.T) {
 	api, _ := newTestAPI(t)
-	checker, err := updatecheck.New("v0.1.0.0", "", "stable", nil)
+	handler := api.Handler()
+	for _, path := range []string{"/api/update", "/api/update/stage", "/api/update/install", "/api/license", "/api/telemetry"} {
+		for _, method := range []string{"GET", "POST"} {
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, httptest.NewRequest(method, path, nil))
+			if w.Code != http.StatusNotFound {
+				t.Fatalf("%s %s: %d", method, path, w.Code)
+			}
+		}
+	}
+}
+
+func TestLegacyUpdateScheduleIsDiscarded(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"updateCheckEnabled":true,"updateCheckTime":"12:30","updateCheckOnStartup":true}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadBackupAutomation(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	api.SetUpdateChecker(checker)
-	response := httptest.NewRecorder()
-	api.Handler().ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/update", nil))
-	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `"configured":false`) || !strings.Contains(response.Body.String(), `"currentVersion":"v0.1.0.0"`) {
-		t.Fatalf("status=%d body=%s", response.Code, response.Body.String())
+	body, err := json.Marshal(cfg)
+	if err != nil || bytes.Contains(body, []byte("updateCheck")) {
+		t.Fatal("legacy update settings were not discarded")
 	}
 }
 

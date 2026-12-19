@@ -82,7 +82,7 @@ if [ "$verify_only" = true ]; then
 fi
 
 if [ "$assume_yes" != true ]; then
-    printf 'This replaces database, configuration, files, installation ID, and license. A safety backup is created first. Continue? [y/N] '
+    printf 'This replaces database, configuration, files and installation ID. A safety backup is created first. Continue? [y/N] '
     read answer
     case "$answer" in y|Y|yes|YES) ;; *) exit 1 ;; esac
 fi
@@ -125,4 +125,4 @@ until docker compose ps --status running --services | grep -qx server && docker 
     attempt=$((attempt + 1)); [ "$attempt" -lt 60 ] || { echo "Services did not become ready. Safety backup: $safety_backup" >&2; exit 1; }; sleep 2
 done
 services_stopped=false
-echo "Restore completed. Verify the web interface, files, users, and license status."
+echo "Restore completed. Verify the web interface, files and users."

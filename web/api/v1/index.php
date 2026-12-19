@@ -69,10 +69,6 @@ $routes = [
     'GET support/preview' => ['support:read', 'support/preview'],
     'POST syslog/test' => ['config:write', 'syslog/test'],
     'GET backup-status' => ['backups:read', 'backup-status'],
-    'GET updates' => ['updates:read', 'update'],
-    'POST updates/stage' => ['updates:write', 'update/stage'],
-    'POST updates/install' => ['updates:install', 'update/install'],
-    'GET updates/install' => ['updates:read', 'update/install'],
     'GET backups' => ['backups:read', 'backups'],
     'GET backups/operation' => ['backups:read', 'backups/operation'],
     'POST backups/sftp/test' => ['backups:write', 'backups/sftp/test'],
@@ -110,7 +106,6 @@ $key = $method . ' ' . $route;
 if (!isset($routes[$key])) customerApiError(404, 'not_found', 'The requested API resource does not exist.');
 [$scope, $upstream] = $routes[$key];
 $identity = requireCustomerApiScope($scope);
-if ($key === 'POST updates/install') customerApiRequireCriticalRequest($identity, 'install-update');
 if ($key === 'POST configuration/restore') customerApiRequireCriticalRequest($identity, 'restore-configuration');
 if ($parameters !== []) $upstream .= '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
 $contentLength=(int)($_SERVER['CONTENT_LENGTH']??0);

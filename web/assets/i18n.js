@@ -252,12 +252,6 @@
         'Sitzungszeitlimit in Sekunden': 'Session time limit in seconds', 'Serveridentität': 'Server identity',
         'SSH-Hostschlüssel': 'SSH host key', 'SFTP-Listener': 'SFTP listener',
         'SFTP-Konfiguration speichern': 'Save SFTP configuration',
-        'Updates': 'Updates', 'Systempflege': 'System maintenance', 'Online-Updates': 'Online updates', 'Jetzt prüfen': 'Check now',
-        'Versionsstatus': 'Version status', 'Updateprüfung wird vorbereitet': 'Preparing update check', 'Installierte Version': 'Installed version',
-        'Verfügbare Version': 'Available version', 'Update-Kanal': 'Update channel', 'Zuletzt geprüft': 'Last checked',
-        'Geprüfter Upgrade-Pfad': 'Verified upgrade path', 'Veröffentlicht': 'Released',
-        'Neustart erforderlich': 'Restart required', 'Neustarts erforderlich': 'Restarts required', 'Rollback vorgesehen': 'Rollback planned',
-        'Release Notes öffnen': 'Open release notes', 'Aktueller Ausbau': 'Current implementation', 'Sicherer erster Schritt': 'Safe first step',
         'Parallele Transfers': 'Concurrent transfers', 'Aktive Benutzer': 'Active users', 'Zugriffsregeln': 'Access rules',
         'TFTP-Upload': 'TFTP upload', 'Enthalten': 'Included', 'Nicht enthalten': 'Not included', 'Unbegrenzt': 'Unlimited'
     });

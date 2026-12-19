@@ -1,11 +1,11 @@
 #!/bin/bash
 set -Eeuo pipefail
 umask 077
-mkdir -p /data/{mysql,tls,web,config,storage,uploads,ftp,backups,external-storage,external-backups,updates}
+mkdir -p /data/{mysql,tls,web,config,storage,uploads,ftp,backups,external-storage,external-backups}
 chmod 755 /data /run/mysqld
 chown mysql:mysql /data/mysql /run/mysqld
 chmod 700 /data/mysql
-chown helenatrix:helenatrix /data/{config,storage,uploads,ftp,backups,external-storage,external-backups,updates}
+chown helenatrix:helenatrix /data/{config,storage,uploads,ftp,backups,external-storage,external-backups}
 export HELENATRIX_DB_DSN='mysql:unix_socket=/run/mysqld/mysql.sock;dbname=helenatrix;charset=utf8mb4'
 export HELENATRIX_DB_USER=helenatrix HELENATRIX_API_URL=http://127.0.0.1:8081
 export HELENATRIX_SESSION_PATH=/ HELENATRIX_OIDC_CONFIG_PATH=/var/lib/helenatrix-web/oidc.json
@@ -54,9 +54,7 @@ HELENATRIX_DB_PASSWORD="$password" php-fpm -F &
 children+=($!)
 su-exec helenatrix helenatrix-server -address "${HELENATRIX_TFTP_ADDRESS:-0.0.0.0:69}" \
  -root /app/storage -upload-root /app/uploads -config /app/config/helenatrix.json \
- -backup-dir /app/backups -storage-allowed-roots /app/storage,/app/uploads,/app/ftp,/app/external-storage \
- -update-manifest-url "${HELENATRIX_UPDATE_MANIFEST_URL:-}" -update-public-key "${HELENATRIX_UPDATE_PUBLIC_KEY:-}" \
- -update-token "${HELENATRIX_UPDATE_TOKEN:-}" -update-channel "${HELENATRIX_UPDATE_CHANNEL:-stable}" &
+ -backup-dir /app/backups -storage-allowed-roots /app/storage,/app/uploads,/app/ftp,/app/external-storage &
 children+=($!)
 nginx -g 'daemon off;' &
 children+=($!)

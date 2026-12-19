@@ -44,7 +44,6 @@ $language = currentLanguage();
             <a class="nav-item active" href="config.php"><span class="nav-icon">≡</span> Konfiguration</a>
             <a class="nav-item" href="backups.php"><span class="nav-icon">↻</span> Backups</a>
             <a class="nav-item" href="https://github.com/erdnuss3003/helenatrix">Quellcode · AGPLv3</a>
-            <a class="nav-item" href="updates.php"><span class="nav-icon">↑</span> Updates</a>
             <a class="nav-item" href="support.php"><span class="nav-icon">⊕</span> Diagnose</a>
         </nav>
         <div class="sidebar-footer">
@@ -90,16 +89,6 @@ $language = currentLanguage();
                 <label>Sprache<span class="field-help">Die gewählte Sprache gilt für die gesamte Weboberfläche und bleibt auf diesem Browser gespeichert.</span><select name="language" required><option value="de" <?= $language === 'de' ? 'selected' : '' ?>>Deutsch</option><option value="en" <?= $language === 'en' ? 'selected' : '' ?>>Englisch</option></select></label>
                 <div class="config-actions"><button class="button primary" type="submit">Sprache speichern</button></div>
             </form>
-        </section>
-        <section class="panel" data-config-view="general">
-            <div class="panel-heading"><div><h2>Automatische Updateprüfung</h2></div></div>
-            <div class="config-form">
-                <label>Update-Server automatisch abfragen<select form="configForm" name="updateCheckEnabled" id="updateCheckEnabled"><option value="true">Aktiviert</option><option value="false">Deaktiviert</option></select></label>
-                <label>Tägliche Uhrzeit<span class="field-help">Europe/Berlin · Sommer- und Winterzeit</span><input form="configForm" name="updateCheckTime" id="updateCheckTime" type="time" value="00:00" required></label>
-                <label>Zusätzlich beim Dienststart prüfen<select form="configForm" name="updateCheckOnStartup" id="updateCheckOnStartup"><option value="true">Ja</option><option value="false">Nein</option></select></label>
-                <p class="field-help">Bei deaktivierter Automatik erfolgt auch beim Dienststart keine Anfrage. Manuelle Prüfungen bleiben möglich. Änderungen gelten sofort nach dem Speichern.</p>
-                <div class="config-actions"><button class="button primary" id="saveUpdateSchedule" form="configForm" type="submit">Updateprüfung speichern</button></div>
-            </div>
         </section>
         <section class="panel web-protocol-panel" data-config-view="integration" hidden>
             <div class="panel-heading"><div><p class="eyebrow">Webzugriff</p><h2>HTTP und HTTPS</h2></div><span class="history-hint">Docker/Linux · Reverse-Proxy-fähig</span></div>
@@ -343,7 +332,7 @@ $language = currentLanguage();
 </div>
 <script>window.HELENATRIX_CONFIG = { apiBase: <?= json_encode($apiBase, JSON_UNESCAPED_SLASHES) ?>, csrfToken: <?= json_encode(csrfToken()) ?>, httpPort: <?= (int) (getenv('HELENATRIX_HTTP_PORT') ?: 80) ?>, httpsPort: <?= (int) (getenv('HELENATRIX_HTTPS_PORT') ?: 443) ?> };</script>
 <script src="assets/connection-status.js?v=20260813-1" defer></script>
-<script src="assets/config-page.js?v=20260915-1" defer></script>
+<script src="assets/config-page.js?v=no-updater-1" defer></script>
 <script src="assets/ftp-config-page.js?v=20260822-2" defer></script>
 <script src="assets/sftp-service-page.js?v=20260825-1" defer></script>
 <script src="assets/sso-config-page.js?v=20260823-2" defer></script>

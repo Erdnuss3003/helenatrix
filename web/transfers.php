@@ -30,7 +30,6 @@ $language = currentLanguage();
             <a class="nav-item" href="config.php"><span class="nav-icon">≡</span> Konfiguration</a>
             <a class="nav-item" href="backups.php"><span class="nav-icon">↻</span> Backups</a>
             <a class="nav-item" href="https://github.com/erdnuss3003/helenatrix">Quellcode · AGPLv3</a>
-            <a class="nav-item" href="updates.php"><span class="nav-icon">↑</span> Updates</a>
             <a class="nav-item" href="support.php"><span class="nav-icon">⊕</span> Diagnose</a>
             <?php endif; ?>
         </nav>

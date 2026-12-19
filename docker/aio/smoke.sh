@@ -12,6 +12,11 @@ ready() {
 }
 ready
 api=http://127.0.0.1:8081/api
+for path in update update/stage update/install; do
+    test "$(docker exec "$name" curl -sS -o /dev/null -w '%{http_code}' "$api/$path")" = 404
+done
+docker exec "$name" test ! -e /var/www/html/update-api.php
+docker exec "$name" test ! -e /var/www/html/updates.php
 docker exec "$name" curl -fsS "$api/sftp/config" | grep -q '"port":2222'
 docker exec "$name" curl -fsS "$api/ftp/certificate" | grep -q '"configured":true'
 for service in ftp sftp; do

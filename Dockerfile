@@ -13,7 +13,7 @@ RUN apk add --no-cache ca-certificates libcap wget && addgroup -S helenatrix && 
 WORKDIR /app
 COPY --from=build /out/helenatrix-server /usr/local/bin/helenatrix-server
 RUN setcap cap_net_bind_service=+ep /usr/local/bin/helenatrix-server \
-	&& mkdir -p /app/config /app/storage /app/uploads /app/ftp /app/external-storage /app/updates \
+	&& mkdir -p /app/config /app/storage /app/uploads /app/ftp /app/external-storage \
     && chown -R helenatrix:helenatrix /app
 USER helenatrix
 EXPOSE 69/udp 21/tcp 2222/tcp 8081/tcp

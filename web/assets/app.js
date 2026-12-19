@@ -130,15 +130,6 @@
     }
 
     function renderStatus(data) {
-        const updateNotice = document.getElementById('updateNotice');
-        if (updateNotice) {
-            const update = data.update;
-            updateNotice.classList.toggle('hidden', !update?.updateAvailable);
-            const text = document.getElementById('updateNoticeText');
-            text.textContent = update?.updateAvailable
-                ? `Helenatrix ${update.version} steht zur Installation bereit.${update.checkFailed ? ' Die letzte erneute Prüfung ist fehlgeschlagen.' : ''}`
-                : '';
-        }
         const running = Boolean(data.tftp?.running);
         elements.serviceStatus.textContent = running ? 'Online' : 'Offline';
         elements.serviceAddress.textContent = data.tftp?.address || 'Nicht gebunden';

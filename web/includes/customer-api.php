@@ -7,7 +7,7 @@ const CUSTOMER_API_SCOPES = [
     'system:read', 'transfers:read', 'files:read', 'files:write', 'files:delete',
     'storages:read', 'storages:write', 'config:read', 'config:write',
     'services:control', 'users:read', 'users:write', 'backups:read',
-    'backups:write', 'backups:restore', 'updates:read', 'updates:write', 'updates:install', 'audit:read',
+    'backups:write', 'backups:restore', 'audit:read',
     'users:delete', 'security:write', 'support:read',
 ];
 

@@ -105,7 +105,7 @@ format=helenatrix-appliance-backup
 version=3
 created_utc=$timestamp
 encrypted=$encryption_enabled
-includes=database,configuration,installation-identity,license,downloads,uploads,ftp-data
+includes=database,configuration,installation-identity,downloads,uploads,ftp-data
 EOF
     if [ "$encryption_enabled" = true ]; then
         tar czf - MANIFEST SHA256SUMS database.sql config.tar.gz storage.tar.gz uploads.tar.gz ftp.tar.gz |

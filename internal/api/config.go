@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"helenatrix/internal/updatecheck"
 	"net"
 	"os"
 	"path"
@@ -19,9 +18,10 @@ import (
 )
 
 type Configuration struct {
-	UpdateCheckEnabled      *bool             `json:"updateCheckEnabled" yaml:"updateCheckEnabled"`
-	UpdateCheckTime         string            `json:"updateCheckTime" yaml:"updateCheckTime"`
-	UpdateCheckOnStartup    *bool             `json:"updateCheckOnStartup" yaml:"updateCheckOnStartup"`
+	// Decode older strict JSON/YAML backups without enabling or exporting their schedules.
+	LegacyCheckEnabled      *bool             `json:"updateCheckEnabled,omitempty" yaml:"updateCheckEnabled,omitempty"`
+	LegacyCheckTime         string            `json:"updateCheckTime,omitempty" yaml:"updateCheckTime,omitempty"`
+	LegacyCheckOnStartup    *bool             `json:"updateCheckOnStartup,omitempty" yaml:"updateCheckOnStartup,omitempty"`
 	StoragePath             string            `json:"storagePath" yaml:"storagePath"`
 	UploadPath              string            `json:"uploadPath" yaml:"uploadPath"`
 	MoveFiles               bool              `json:"moveFiles,omitempty" yaml:"-"`
@@ -74,20 +74,9 @@ type Configuration struct {
 }
 
 func (configuration *Configuration) normalizeBackupAutomation() error {
-	if configuration.UpdateCheckEnabled == nil {
-		value := true
-		configuration.UpdateCheckEnabled = &value
-	}
-	if configuration.UpdateCheckOnStartup == nil {
-		value := true
-		configuration.UpdateCheckOnStartup = &value
-	}
-	if configuration.UpdateCheckTime == "" {
-		configuration.UpdateCheckTime = "00:00"
-	}
-	if err := configuration.UpdateSchedule().Validate(); err != nil {
-		return err
-	}
+	configuration.LegacyCheckEnabled = nil
+	configuration.LegacyCheckTime = ""
+	configuration.LegacyCheckOnStartup = nil
 	if configuration.BackupEncryptionEnabled == nil {
 		enabled := true
 		configuration.BackupEncryptionEnabled = &enabled
@@ -218,14 +207,6 @@ func (configuration *Configuration) normalizeBackupAutomation() error {
 		return errors.New("certificate warning period must be between 1 and 3650 days")
 	}
 	return nil
-}
-
-func (configuration Configuration) UpdateSchedule() updatecheck.Schedule {
-	return updatecheck.Schedule{
-		Enabled:   configuration.UpdateCheckEnabled == nil || *configuration.UpdateCheckEnabled,
-		Time:      configuration.UpdateCheckTime,
-		OnStartup: configuration.UpdateCheckOnStartup == nil || *configuration.UpdateCheckOnStartup,
-	}
 }
 
 func LoadBackupAutomation(path string) (Configuration, error) {

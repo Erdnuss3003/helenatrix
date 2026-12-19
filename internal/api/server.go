@@ -27,7 +27,6 @@ import (
 	managedsftp "helenatrix/internal/sftpserver"
 	remotesyslog "helenatrix/internal/syslog"
 	"helenatrix/internal/tftp"
-	"helenatrix/internal/updatecheck"
 )
 
 const maxUploadSize int64 = 1 << 30
@@ -54,7 +53,6 @@ type Server struct {
 	operationMu     sync.RWMutex
 	webMu           sync.RWMutex
 	webProtocol     string
-	updates         *updatecheck.Checker
 	operationsMu    sync.RWMutex
 	operationsCfg   operations.Config
 	operationsLast  operations.Status
@@ -78,7 +76,6 @@ func (s *Server) SetWebProtocol(protocol string) {
 	s.webProtocol = protocol
 	s.webMu.Unlock()
 }
-func (s *Server) SetUpdateChecker(checker *updatecheck.Checker) { s.updates = checker }
 
 func (s *Server) currentWebProtocol() string {
 	s.webMu.RLock()
@@ -198,72 +195,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/storages", s.listStorages)
 	mux.HandleFunc("PUT /api/storages", s.replaceStorages)
 	mux.HandleFunc("GET /api/events", s.events)
-	mux.HandleFunc("GET /api/update", s.updateStatus)
-	mux.HandleFunc("POST /api/update/stage", s.stageUpdate)
-	mux.HandleFunc("POST /api/update/install", s.requestUpdateInstall)
-	mux.HandleFunc("GET /api/update/install", s.updateInstallStatus)
 	mux.HandleFunc("GET /api/support/preview", s.supportPreview)
 	mux.HandleFunc("GET /api/support/bundle", s.supportBundle)
 	mux.HandleFunc("GET /api/operations/status", s.operationsStatus)
 	return s.headers(mux)
-}
-
-func (s *Server) updateStatus(writer http.ResponseWriter, request *http.Request) {
-	if s.updates == nil {
-		writeJSON(writer, http.StatusServiceUnavailable, map[string]string{"error": "update checker is unavailable"})
-		return
-	}
-	result, err := s.updates.Check(request.Context())
-	if err != nil {
-		s.logger.Printf("update check failed: %v", err)
-		s.warnOperationFailure("update-check", err)
-		writeJSON(writer, http.StatusBadGateway, map[string]string{"error": "update check failed", "detail": err.Error()})
-		return
-	}
-	writeJSON(writer, http.StatusOK, result)
-}
-
-func (s *Server) stageUpdate(writer http.ResponseWriter, request *http.Request) {
-	if s.updates == nil {
-		writeJSON(writer, http.StatusServiceUnavailable, map[string]string{"error": "update checker is unavailable"})
-		return
-	}
-	result, err := s.updates.Stage(request.Context())
-	if err != nil {
-		s.logger.Printf("update staging failed: %v", err)
-		s.warnOperationFailure("update-stage", err)
-		writeJSON(writer, http.StatusBadGateway, map[string]string{"error": "update staging failed", "detail": err.Error()})
-		return
-	}
-	if s.audit != nil {
-		_ = s.audit.Append(auditlog.Entry{CreatedAt: time.Now().UTC(), Username: "system", Action: "update.staged", Target: result.Version, Details: map[string]any{"filename": result.Filename, "sha256": result.SHA256, "size": result.Size}})
-	}
-	writeJSON(writer, http.StatusCreated, result)
-}
-
-func (s *Server) requestUpdateInstall(writer http.ResponseWriter, request *http.Request) {
-	if s.updates == nil {
-		writeJSON(writer, http.StatusServiceUnavailable, map[string]string{"error": "update checker is unavailable"})
-		return
-	}
-	result, err := s.updates.RequestInstall(request.Context())
-	if err != nil {
-		s.warnOperationFailure("update-install", err)
-		writeJSON(writer, http.StatusConflict, map[string]string{"error": "update installation request failed", "detail": err.Error()})
-		return
-	}
-	if s.audit != nil {
-		_ = s.audit.Append(auditlog.Entry{CreatedAt: time.Now().UTC(), Username: "system", Action: "update.install-requested", Target: result.Version, Details: map[string]any{"filename": result.Filename, "sha256": result.SHA256}})
-	}
-	writeJSON(writer, http.StatusAccepted, result)
-}
-
-func (s *Server) updateInstallStatus(writer http.ResponseWriter, _ *http.Request) {
-	if s.updates == nil {
-		writeJSON(writer, http.StatusServiceUnavailable, map[string]string{"error": "update checker is unavailable"})
-		return
-	}
-	writeJSON(writer, http.StatusOK, s.updates.InstallStatus())
 }
 
 func (s *Server) auditEntries(writer http.ResponseWriter, request *http.Request) {
@@ -344,9 +279,6 @@ func (s *Server) currentConfiguration() (Configuration, error) {
 		return Configuration{}, err
 	}
 	configuration.BackupEnabled = backup.BackupEnabled
-	configuration.UpdateCheckEnabled = backup.UpdateCheckEnabled
-	configuration.UpdateCheckTime = backup.UpdateCheckTime
-	configuration.UpdateCheckOnStartup = backup.UpdateCheckOnStartup
 	configuration.BackupDirectory = backup.BackupDirectory
 	configuration.BackupEncryptionEnabled = backup.BackupEncryptionEnabled
 	configuration.BackupTime = backup.BackupTime
@@ -549,9 +481,6 @@ func (s *Server) applyConfiguration(writer http.ResponseWriter, configuration Co
 		}
 	}
 	s.SetWebProtocol(configuration.WebProtocol)
-	if s.updates != nil {
-		s.updates.SetSchedule(configuration.UpdateSchedule())
-	}
 	_, keyErr := os.Stat(s.sftpKeyPath())
 	configuration.SFTPKeyConfigured = keyErr == nil
 	writeJSON(writer, http.StatusOK, configuration)
@@ -866,9 +795,6 @@ func (s *Server) status(writer http.ResponseWriter, _ *http.Request) {
 		"transfers": map[string]int{
 			"active": active, "completed": completed, "failed": failed,
 		},
-	}
-	if s.updates != nil {
-		result["update"] = s.updates.Summary()
 	}
 	if s.ftp != nil {
 		result["ftp"] = s.ftp.Status()

@@ -36,7 +36,7 @@
     const sectionTabs = Array.from(document.querySelectorAll('[data-config-target]'));
     const sectionViews = Array.from(document.querySelectorAll('[data-config-view]'));
     const serviceButtons = [startButton, stopButton, restartButton];
-    const saveButtons = [saveButton, saveAccessRulesButton, saveWebProtocolButton, saveBackupAutomationButton, document.getElementById('saveUpdateSchedule')];
+    const saveButtons = [saveButton, saveAccessRulesButton, saveWebProtocolButton, saveBackupAutomationButton];
     const tr = window.tftpTranslate || ((value) => value);
     const csrfToken = window.HELENATRIX_CONFIG?.csrfToken || '';
     let savedStoragePath = '';
@@ -101,9 +101,6 @@
             moveFiles,
             uploadsEnabled: document.getElementById('uploadsEnabled').value === 'true',
             webProtocol: document.getElementById('webProtocol').value,
-            updateCheckEnabled: document.getElementById('updateCheckEnabled').value === 'true',
-            updateCheckTime: document.getElementById('updateCheckTime').value,
-            updateCheckOnStartup: document.getElementById('updateCheckOnStartup').value === 'true',
             listenAddress: document.getElementById('listenAddress').value.trim(),
             port: Number(document.getElementById('port').value),
             maxTransfers: Number(document.getElementById('maxTransfers').value),

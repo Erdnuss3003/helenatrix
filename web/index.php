@@ -47,7 +47,6 @@ $language = currentLanguage();
                 <a class="nav-item" href="config.php"><span class="nav-icon">≡</span> Konfiguration</a>
                 <a class="nav-item" href="backups.php"><span class="nav-icon">↻</span> Backups</a>
                 <a class="nav-item" href="https://github.com/erdnuss3003/helenatrix">Quellcode · AGPLv3</a>
-                <a class="nav-item" href="updates.php"><span class="nav-icon">↑</span> Updates</a>
                 <a class="nav-item" href="support.php"><span class="nav-icon">⊕</span> Diagnose</a>
                 <?php endif; ?>
             </nav>
@@ -79,9 +78,6 @@ $language = currentLanguage();
             </header>
 
             <section class="alert hidden" id="errorAlert" role="alert"></section>
-            <section class="panel hidden" id="updateNotice" role="status" aria-live="polite">
-                <div class="panel-heading"><div><h2>Update verfügbar</h2><p id="updateNoticeText"></p></div><?php if ($user['system_role'] === 'system_admin'): ?><a class="button primary" href="updates.php">Updates ansehen</a><?php else: ?><span>Bitte den Administrator kontaktieren.</span><?php endif; ?></div>
-            </section>
 
             <section class="status-grid" id="dashboard">
                 <article class="status-card service-card">
@@ -168,6 +164,6 @@ $language = currentLanguage();
     </div>
 
     <script>window.HELENATRIX_CONFIG = { apiBase: <?= json_encode($apiBase, JSON_UNESCAPED_SLASHES) ?>, csrfToken: <?= json_encode(csrfToken()) ?>, canWriteFiles: <?= $canWriteFiles ? 'true' : 'false' ?> };</script>
-    <script src="assets/app.js?v=20260915-1" defer></script>
+    <script src="assets/app.js?v=no-updater-1" defer></script>
 </body>
 </html>

@@ -24,6 +24,12 @@ Use Helenatrix to serve firmware to network devices, collect configuration backu
 > [!IMPORTANT]
 > **Public beta · v0.9.0.1** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
 
+## Privacy and updates
+
+The current source on `main` has no built-in updater, license activation or vendor telemetry. It does not send an installation ID to a release server. The local installation ID is retained for backup compatibility. Optional integrations such as OIDC, syslog, time checks and remote backups communicate with the destinations you configure. Transfer clients and administrators still connect to the services you enable.
+
+Upgrades are manual: review the release notes, back up your data and replace the image with a verified release. These changes do not modify older published tags or running containers.
+
 ## Quick start
 
 ### 1. Prepare a Linux host
