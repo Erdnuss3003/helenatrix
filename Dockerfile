@@ -16,6 +16,6 @@ RUN setcap cap_net_bind_service=+ep /usr/local/bin/helenatrix-server \
 	&& mkdir -p /app/config /app/storage /app/uploads /app/ftp /app/external-storage /app/updates \
     && chown -R helenatrix:helenatrix /app
 USER helenatrix
-EXPOSE 69/udp 21/tcp 22/tcp 8081/tcp
+EXPOSE 69/udp 21/tcp 2222/tcp 8081/tcp
 ENTRYPOINT ["helenatrix-server"]
 CMD ["-address", "0.0.0.0:69", "-api-address", "127.0.0.1:8081", "-root", "/app/storage", "-upload-root", "/app/uploads", "-config", "/app/config/helenatrix.json", "-storages", "/app/config/storages.json", "-storage-allowed-roots", "/app/storage,/app/uploads,/app/ftp,/app/external-storage", "-installation-id", "/app/config/installation-id", "-ftp-config", "/app/config/ftp.json", "-ftp-users", "/app/config/ftp-users.json", "-sftp-config", "/app/config/sftp.json"]

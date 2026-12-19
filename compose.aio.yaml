@@ -10,6 +10,7 @@ services:
     stop_grace_period: 60s
     environment:
       TZ: ${TZ:-Europe/Berlin}
+      HELENATRIX_TLS_IP: ${HELENATRIX_TLS_IP:-}
     volumes:
       - data:/data
 volumes:

@@ -14,6 +14,7 @@ import (
 	"math/big"
 	"net"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -28,6 +29,44 @@ type CertificateInfo struct {
 	NotAfter    time.Time `json:"notAfter,omitempty"`
 	Fingerprint string    `json:"sha256Fingerprint,omitempty"`
 	SelfSigned  bool      `json:"selfSigned,omitempty"`
+}
+
+// EnsureInitialTLS runs before the listeners start. Never replace configured
+// credentials or regenerate a missing half of an existing key pair.
+func EnsureInitialTLS(configPath string, c *Config, serverIP string) error {
+	if c.TLSMode == TLSDisabled || c.CertificatePath != "" || c.PrivateKeyPath != "" {
+		return nil
+	}
+	dir, err := filepath.Abs(filepath.Join(filepath.Dir(configPath), "ftp-tls"))
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	cert, key := filepath.Join(dir, "ftp.crt"), filepath.Join(dir, "ftp.key")
+	_, certErr := os.Lstat(cert)
+	_, keyErr := os.Lstat(key)
+	if os.IsNotExist(certErr) && os.IsNotExist(keyErr) {
+		names := []string{"localhost", "127.0.0.1"}
+		for _, raw := range []string{serverIP, c.ListenAddress, c.PublicHost} {
+			if ip := net.ParseIP(raw); ip != nil && !ip.IsUnspecified() {
+				names = append(names, ip.String())
+			}
+		}
+		if _, err := GenerateSelfSignedCertificate(cert, key, names, 365); err != nil {
+			return err
+		}
+	} else if _, err := tls.LoadX509KeyPair(cert, key); err != nil {
+		return err
+	}
+	next := *c
+	next.CertificatePath, next.PrivateKeyPath = cert, key
+	if err := SaveConfig(configPath, next); err != nil {
+		return err
+	}
+	*c = next
+	return nil
 }
 
 func GenerateSelfSignedCertificate(certPath, keyPath string, names []string, validDays int) (CertificateInfo, error) {

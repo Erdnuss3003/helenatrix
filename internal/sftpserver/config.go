@@ -21,7 +21,7 @@ type Config struct {
 }
 
 func DefaultConfig() Config {
-	return Config{ListenAddress: "0.0.0.0", Port: 22, HostKeyPath: "/app/config/sftp-host-key", MaxConnections: 100, IdleSeconds: 300}
+	return Config{ListenAddress: "0.0.0.0", Port: 2222, HostKeyPath: "/app/config/sftp-host-key", MaxConnections: 100, IdleSeconds: 300}
 }
 func (c Config) Normalize() (Config, error) {
 	c.ListenAddress = strings.TrimSpace(c.ListenAddress)
@@ -32,7 +32,7 @@ func (c Config) Normalize() (Config, error) {
 		return Config{}, errors.New("SFTP listen address must be an IP address or localhost")
 	}
 	if c.Port == 0 {
-		c.Port = 22
+		c.Port = DefaultConfig().Port
 	}
 	if c.Port < 1 || c.Port > 65535 {
 		return Config{}, errors.New("SFTP port must be between 1 and 65535")

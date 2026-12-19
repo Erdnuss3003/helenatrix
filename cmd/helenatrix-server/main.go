@@ -151,6 +151,9 @@ func main() {
 	if err != nil {
 		bootstrapLogger.Fatal(err)
 	}
+	if err := managedftp.EnsureInitialTLS(*ftpConfigPath, &ftpConfig, os.Getenv("HELENATRIX_TLS_IP")); err != nil {
+		bootstrapLogger.Printf("FTPS certificate setup failed; configure a certificate before enabling FTP: %v", err)
+	}
 	ftpUsers, err := managedftp.LoadUserStore(*ftpUsersPath)
 	if err != nil {
 		bootstrapLogger.Fatal(err)

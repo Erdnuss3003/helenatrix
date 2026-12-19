@@ -70,6 +70,10 @@ Watch the transfer in **Transfers**. If access is denied, check the client IP an
 
 ## Features
 
+> **Development branch:** New installations built from `main` use TCP 2222 for SFTP and prepare a self-signed FTPS certificate on first startup. Both services remain off until enabled. Set `HELENATRIX_TLS_IP` to the server IP before first startup to include it in the certificate. For a DNS name, import a matching trusted certificate. Existing listener ports and configured certificates are preserved.
+>
+> **Published v0.9.0.0 image:** If SSH already uses port 22, set the SFTP listener to 2222 before starting it. Generate or import an FTPS certificate in the web console before enabling FTP with TLS required.
+
 | | What you can do |
 | --- | --- |
 | **File transfers** | Serve TFTP downloads, collect uploads and manage FTP, FTPS and SFTP accounts. |

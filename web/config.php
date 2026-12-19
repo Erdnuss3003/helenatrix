@@ -259,7 +259,7 @@ $language = currentLanguage();
                 <div class="config-group-title"><span>Dienst</span><small>SFTP läuft über SSH und ist standardmäßig deaktiviert</small></div>
                 <label>Dienstkonfiguration<span class="field-help">Listener nach dem Speichern aktivieren oder deaktivieren</span><select name="enabled" required><option value="false">Deaktiviert</option><option value="true">Aktiviert</option></select></label>
                 <label>Bind-Adresse<span class="field-help">0.0.0.0 stellt SFTP auf allen IPv4-Schnittstellen bereit</span><input name="listenAddress" required maxlength="64" placeholder="0.0.0.0"></label>
-                <label>TCP-Port<span class="field-help">Standard SFTP/SSH: 22 · bei Docker neben Host-SSH beispielsweise 2222 verwenden</span><input type="number" name="port" required min="1" max="65535"></label>
+                <label>TCP-Port<span class="field-help">Helenatrix: 2222 · Port 22 ist oft bereits durch SSH belegt</span><input type="number" name="port" required min="1" max="65535"></label>
                 <label>Maximale Verbindungen<span class="field-help">Gleichzeitige SFTP-Verbindungen, 1 bis 1000</span><input type="number" name="maxConnections" required min="1" max="1000"></label>
                 <label>Sitzungszeitlimit in Sekunden<span class="field-help">Verbindungen nach spätestens 10 bis 86400 Sekunden trennen</span><input type="number" name="idleSeconds" required min="10" max="86400"></label>
                 <label class="config-field-wide">Hostschlüssel<span class="field-help">Wird geschützt im persistenten Konfigurationsvolume gespeichert und nicht über die Oberfläche ersetzt</span><input name="hostKeyPath" readonly></label>

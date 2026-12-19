@@ -31,7 +31,7 @@ RUN sed -i 's/127.0.0.1:9000/unix:\/run\/helenatrix-fpm.sock/g' /etc/nginx/nginx
 WORKDIR /app
 VOLUME /data
 STOPSIGNAL SIGTERM
-EXPOSE 69/udp 21 22 8080 8443
+EXPOSE 69/udp 21 2222 8080 8443
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 CMD ["sh","/opt/aio/health.sh"]
 ENTRYPOINT ["/sbin/tini","--","/bin/bash","/opt/aio/start.sh"]
 CMD []

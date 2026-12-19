@@ -11,6 +11,13 @@ ready() {
     exit 1
 }
 ready
+api=http://127.0.0.1:8081/api
+docker exec "$name" curl -fsS "$api/sftp/config" | grep -q '"port":2222'
+docker exec "$name" curl -fsS "$api/ftp/certificate" | grep -q '"configured":true'
+for service in ftp sftp; do
+    docker exec "$name" curl -fsS -X POST "$api/$service/start" | grep -q '"running":true'
+    docker exec "$name" curl -fsS -X POST "$api/$service/stop" | grep -q '"running":false'
+done
 docker exec "$name" touch /data/storage/before
 docker exec "$name" curl -fsSL http://127.0.0.1:8080/login.php | grep -q Ersteinrichtung
 docker exec "$name" curl -fsS -H 'Content-Type: application/json' -d '{"action":"create"}' http://127.0.0.1:8081/api/backups/actions
