@@ -9,7 +9,7 @@
 Manage file transfers, storage and access rules on your own Linux server.
 
 [![Docker build and tests](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml)
-[![Public beta v0.9.0.0](https://img.shields.io/badge/public_beta-v0.9.0.0-7268E8)](https://github.com/Erdnuss3003/helenatrix/releases/tag/v0.9.0.0)
+[![Public beta v0.9.0.1](https://img.shields.io/badge/public_beta-v0.9.0.1-7268E8)](https://github.com/Erdnuss3003/helenatrix/releases/tag/v0.9.0.1)
 [![Docker Hub](https://img.shields.io/badge/Docker_Hub-linux%2Famd64-1675D1?logo=docker&logoColor=white)](https://hub.docker.com/r/erdnuss3003/helenatrix)
 [![AGPL v3 only](https://img.shields.io/badge/license-AGPL--3.0--only-16826D)](LICENSE)
 
@@ -22,7 +22,7 @@ Manage file transfers, storage and access rules on your own Linux server.
 Use Helenatrix to serve firmware to network devices, collect configuration backups or exchange files with automated systems. The transfer services, web console and MariaDB run together in **one container**. All features are included without an activation key.
 
 > [!IMPORTANT]
-> **Public beta · v0.9.0.0** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
+> **Public beta · v0.9.0.1** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
 
 ## Quick start
 
@@ -40,14 +40,14 @@ Use a dedicated **Linux x86-64** host with Docker Engine. The container uses hos
 ### 2. Start the container
 
 ```bash
-docker pull erdnuss3003/helenatrix:v0.9.0.0
+docker pull erdnuss3003/helenatrix:v0.9.0.1
 
 docker run -d --name helenatrix \
   --restart unless-stopped --stop-timeout 60 \
   --network host \
   -e TZ=Europe/Berlin \
   -v helenatrix-data:/data \
-  erdnuss3003/helenatrix:v0.9.0.0
+  erdnuss3003/helenatrix:v0.9.0.1
 ```
 
 Check startup with `docker ps --filter name=helenatrix`. Wait for **healthy**. If startup fails, inspect `docker logs --tail 50 helenatrix`.
@@ -70,7 +70,7 @@ Watch the transfer in **Transfers**. If access is denied, check the client IP an
 
 ## Features
 
-> **Development branch:** New installations built from `main` use TCP 2222 for SFTP and prepare a self-signed FTPS certificate on first startup. Both services remain off until enabled. Set `HELENATRIX_TLS_IP` to the server IP before first startup to include it in the certificate. For a DNS name, import a matching trusted certificate. Existing listener ports and configured certificates are preserved.
+> **New in v0.9.0.1:** Fresh installations use TCP 2222 for SFTP and prepare a self-signed FTPS certificate on first startup. Both services remain off until enabled. Set `HELENATRIX_TLS_IP` to the server IP before first startup to include it in the certificate. For a DNS name, import a matching trusted certificate. Existing listener ports and configured certificates are preserved.
 >
 > **Published v0.9.0.0 image:** If SSH already uses port 22, set the SFTP listener to 2222 before starting it. Generate or import an FTPS certificate in the web console before enabling FTP with TLS required.
 
@@ -114,7 +114,7 @@ See the [API routes and required permissions](web/api/v1/index.php). Keep restor
 Use Git, Docker Engine and the Go version specified in [go.mod](go.mod).
 
 ```bash
-git clone --branch v0.9.0.0 --depth 1 https://github.com/Erdnuss3003/helenatrix.git
+git clone --branch v0.9.0.1 --depth 1 https://github.com/Erdnuss3003/helenatrix.git
 cd helenatrix
 go test ./...
 docker build -f Dockerfile.aio -t helenatrix:aio .
@@ -135,4 +135,4 @@ Helenatrix is licensed under the [GNU Affero General Public License v3.0 only](L
 
 When running a modified version over a network, offer its users the corresponding source as required by section 13. Update the source links in the web interface to your exact version.
 
-[Source for the v0.9.0.0 Docker image](https://github.com/Erdnuss3003/helenatrix/tree/v0.9.0.0) · [Docker Hub](https://hub.docker.com/r/erdnuss3003/helenatrix) · [Releases](https://github.com/Erdnuss3003/helenatrix/releases)
+[Source for the v0.9.0.1 Docker image](https://github.com/Erdnuss3003/helenatrix/tree/v0.9.0.1) · [Docker Hub](https://hub.docker.com/r/erdnuss3003/helenatrix) · [Releases](https://github.com/Erdnuss3003/helenatrix/releases)
