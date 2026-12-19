@@ -1,27 +1,134 @@
+<div align="center">
+
+<img src="web/assets/favicon.svg" width="80" height="80" alt="Helenatrix logo">
+
 # Helenatrix
 
-**v0.9.0.0 · Public beta** — for isolated evaluation, not production. See [release notes](CHANGELOG.md). No stable or latest image is implied.
+**One web console for TFTP, FTP, FTPS and SFTP.**
 
-Self-hosted TFTP, FTP, FTPS and SFTP management with a web interface, storage policies, access rules, OIDC and backups. All features are available without an activation key.
+Manage file transfers, storage and access rules on your own Linux server.
 
-## All-in-one for Linux
+[![Docker build and tests](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml)
+[![Public beta v0.9.0.0](https://img.shields.io/badge/public_beta-v0.9.0.0-7268E8)](https://github.com/Erdnuss3003/helenatrix/releases/tag/v0.9.0.0)
+[![Docker Hub](https://img.shields.io/badge/Docker_Hub-linux%2Famd64-1675D1?logo=docker&logoColor=white)](https://hub.docker.com/r/erdnuss3003/helenatrix)
+[![AGPL v3 only](https://img.shields.io/badge/license-AGPL--3.0--only-16826D)](LICENSE)
 
-Use Docker Engine on a dedicated Linux host. Restrict management access before setup. Host networking exposes the web ports 8080 and 8443 and TFTP on UDP 69. Choose unused ports for FTP and SFTP, especially if SSH already uses port 22. MariaDB and PHP-FPM use local sockets. Only trusted local processes should have access to the management API on loopback port 8081.
+[Quick start](#quick-start) · [Features](#features) · [API](#api) · [Backups](#backups) · [Release notes](CHANGELOG.md)
 
-    docker build -f Dockerfile.aio -t helenatrix:aio .
-    docker run -d --name helenatrix --restart unless-stopped --stop-timeout 60 \
-      --network host -e TZ=Europe/Berlin -v helenatrix-data:/data helenatrix:aio
+</div>
 
-Alternatively run `docker compose -f compose.aio.yaml up -d --build`. Use the same volume for subsequent starts and never share it between running instances. Open http://127.0.0.1:8080 locally or via SSH tunnel to create your administrator. Configure HTTPS before remote use.
+---
 
-Keep /data/backup.key separately in a secure location. The application backup covers MariaDB, service configuration, storage, uploads and FTP files. For disaster recovery also back up the entire /data volume with the container stopped, including TLS, web settings and credentials. Protect external mounts separately. Only restore trusted archives. The legacy three-service development setup uses separate volumes and requires a planned migration.
+Use Helenatrix to serve firmware to network devices, collect configuration backups or exchange files with automated systems. The transfer services, web console and MariaDB run together in **one container**. All features are included without an activation key.
 
-## Development
+> [!IMPORTANT]
+> **Public beta · v0.9.0.0** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
 
-Run `go test ./...` and `sh docker/aio/smoke.sh helenatrix:aio`. The Docker workflow publishes only on manual dispatch with publish selected on main and the DOCKERHUB_TOKEN repository secret configured. Replace the local image name with `erdnuss3003/helenatrix:COMMIT_SHA` once published.
+## Quick start
+
+### 1. Prepare a Linux host
+
+Use a dedicated **Linux x86-64** host with Docker Engine. The container uses host networking, so it binds ports directly on the host. **Restrict access before starting** so only you can reach the initial administrator setup.
+
+| Service | Port | Access |
+| --- | --- | --- |
+| Web console | TCP 8080 / 8443 | HTTP / HTTPS, management network only |
+| TFTP | UDP 69 | Trusted device networks only |
+| Internal service API | TCP 8081 | Loopback only. Never publish or reverse-proxy this port. |
+| FTP, FTPS and SFTP | Configurable | Choose free ports. Avoid conflicts with SSH and reserve a passive port range for FTP/FTPS. |
+
+### 2. Start the container
+
+```bash
+docker pull erdnuss3003/helenatrix:v0.9.0.0
+
+docker run -d --name helenatrix \
+  --restart unless-stopped --stop-timeout 60 \
+  --network host \
+  -e TZ=Europe/Berlin \
+  -v helenatrix-data:/data \
+  erdnuss3003/helenatrix:v0.9.0.0
+```
+
+Check startup with `docker ps --filter name=helenatrix`. Wait for **healthy**. If startup fails, inspect `docker logs --tail 50 helenatrix`.
+
+### 3. Create your administrator
+
+On the host, open [http://127.0.0.1:8080](http://127.0.0.1:8080). For a headless server, run this on your workstation, replacing `user@server` with your SSH destination:
+
+```bash
+ssh -N -L 127.0.0.1:18080:127.0.0.1:8080 user@server
+```
+
+Keep the tunnel open and visit [http://127.0.0.1:18080](http://127.0.0.1:18080). Create your administrator, then configure trusted HTTPS before accessing the console directly over the network.
+
+### 4. Try your first transfer
+
+For a simple firmware download test, upload a harmless file to a storage location in **Files**. Add an ACL rule allowing **TFTP download** from one test device's IP address to that storage. Save the rule and request the file from the device.
+
+Watch the transfer in **Transfers**. If access is denied, check the client IP and rule order. **The first matching rule wins. Unmatched requests are blocked.**
+
+## Features
+
+| | What you can do |
+| --- | --- |
+| **File transfers** | Serve TFTP downloads, collect uploads and manage FTP, FTPS and SFTP accounts. |
+| **Storage** | Organize files across storage locations, drag and drop uploads, set quotas and protect files from overwrites. |
+| **Access rules** | Match a client IP or network, protocol, storage and operation. Drag rules into priority order. |
+| **Identity** | Manage local accounts or connect an OpenID Connect provider for single sign-on. |
+| **Monitoring** | Follow active transfers, review completed transfers, inspect CPU, memory and network usage, and forward logs to syslog. |
+| **Recovery** | Schedule backups, configure retention and test restoration. |
+| **Automation** | Integrate monitoring and backup workflows using scoped API tokens. |
+
+> [!TIP]
+> Use **SFTP** or **FTPS** with certificate verification for confidential files. TFTP and plain FTP do not encrypt transfers. Keep legacy devices on a restricted network.
+
+## API
+
+The customer API is available through the web console at `/api/v1`. To read system status, create a token with just the `system:read` permission. Supply it through the `HELENATRIX_TOKEN` environment variable and replace the example hostname with your trusted HTTPS endpoint.
+
+```bash
+curl --fail --silent --show-error \
+  -H "Authorization: Bearer ${HELENATRIX_TOKEN}" \
+  https://helenatrix.example.org:8443/api/v1/system/status
+```
+
+See the [API routes and required permissions](web/api/v1/index.php). Keep restore permissions separate from routine monitoring.
+
+## Backups
+
+- **Persist your data.** Reuse the same volume at `/data` when recreating the container. Never share it between running instances.
+- **Protect the recovery key.** Store a secure copy of `/data/backup.key` separately from encrypted backups.
+- **Plan for recovery.** Application backups cover MariaDB, service configuration, storage, uploads and FTP files. For full disaster recovery, also back up the entire volume with the container stopped, including TLS, web settings and credentials.
+- **Test before relying on backups.** Protect external mounts separately. Restore only trusted archives. The legacy three-service development setup uses separate volumes and requires a planned migration.
+
+## Build from source
+
+<details>
+<summary><strong>Build and test the public beta locally</strong></summary>
+
+Use Git, Docker Engine and the Go version specified in [go.mod](go.mod).
+
+```bash
+git clone --branch v0.9.0.0 --depth 1 https://github.com/Erdnuss3003/helenatrix.git
+cd helenatrix
+go test ./...
+docker build -f Dockerfile.aio -t helenatrix:aio .
+sh docker/aio/smoke.sh helenatrix:aio
+```
+
+The smoke test checks first-time setup, backup, restore and restart in a temporary container. To launch a separate local build with Compose, run `docker compose -f compose.aio.yaml up -d --build` on a host with the required ports free. Compose creates its own data volume.
+
+</details>
+
+## Feedback
+
+[Report a bug](https://github.com/Erdnuss3003/helenatrix/issues/new) with your version, platform, protocol and steps to reproduce it. Remove passwords, tokens, private keys, internal addresses and personal data from logs and screenshots. Do not post sensitive security reports in public issues.
 
 ## License
 
-Helenatrix is licensed under the GNU Affero General Public License, version 3 only (SPDX: AGPL-3.0-only). See [LICENSE](LICENSE). Provided without warranty to the extent permitted by law. Third-party components retain their own licenses.
+Helenatrix is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`). Provided without warranty to the extent permitted by law. Third-party components retain their own licenses.
 
-When running a modified version over a network, offer its users the corresponding source as required by section 13. Update the source links in the web interface to your exact version. For official images, use the commit identified by the image tag in [the source repository](https://github.com/erdnuss3003/helenatrix).
+When running a modified version over a network, offer its users the corresponding source as required by section 13. Update the source links in the web interface to your exact version.
+
+[Source for the v0.9.0.0 Docker image](https://github.com/Erdnuss3003/helenatrix/tree/v0.9.0.0) · [Docker Hub](https://hub.docker.com/r/erdnuss3003/helenatrix) · [Releases](https://github.com/Erdnuss3003/helenatrix/releases)
