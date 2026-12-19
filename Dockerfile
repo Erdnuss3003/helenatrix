@@ -1,5 +1,5 @@
 FROM golang:1.27.1-alpine3.24 AS build
-ARG HELENATRIX_VERSION=v0.9.0.1
+ARG HELENATRIX_VERSION=v0.9.0.2
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

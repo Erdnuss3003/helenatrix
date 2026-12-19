@@ -1,3 +1,13 @@
+# v0.9.0.2 — Public beta
+
+This release removes the built-in update service, its scheduler, web controls, API endpoints and token permissions. Helenatrix no longer contacts an update server or sends it an installation ID or version. No license activation is required. Optional integrations still contact the destinations you configure.
+
+**Upgrade manually:** Back up the data volume and recovery key before replacing the container. Use the same volume with only one running instance. Remove obsolete update flags from custom service commands. Old update schedules are ignored. The local installation ID remains available for backup compatibility.
+
+**Linux amd64:** `docker pull erdnuss3003/helenatrix:v0.9.0.2`
+
+For isolated evaluation, not production. [Installation guide](https://github.com/Erdnuss3003/helenatrix/blob/v0.9.0.2/README.md#quick-start)
+
 # v0.9.0.1 — Public beta
 
 - New SFTP listeners default to TCP 2222 to avoid conflicts with host SSH. Existing explicit ports are preserved.
