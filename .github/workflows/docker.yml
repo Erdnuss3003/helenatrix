@@ -1,0 +1,39 @@
+name: Docker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested commit images to Docker Hub
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - run: find web database -name '*.php' -exec php -l {} +
+      - run: docker build -f Dockerfile.aio -t helenatrix:aio .
+      - run: sh docker/aio/smoke.sh helenatrix:aio
+      - name: Publish commit images
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        env:
+          NS: erdnuss3003
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          test -n "$TOKEN" || { echo "::error::DOCKERHUB_TOKEN is missing"; exit 1; }
+          printf '%s' "$TOKEN" | docker login --username "$NS" --password-stdin
+          image="$NS/helenatrix:$GITHUB_SHA"
+          docker tag helenatrix:aio "$image"
+          docker push "$image"
+          version="$(cat VERSION)"
+          test "$version" = v0.9.0.0
+          docker tag "$image" "$NS/helenatrix:$version"
+          docker push "$NS/helenatrix:$version"

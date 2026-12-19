@@ -1,0 +1,37 @@
+FROM golang:1.26-alpine AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd cmd
+COPY internal internal
+COPY VERSION .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=$(cat VERSION)" -o /server ./cmd/helenatrix-server
+
+FROM php:8.4-fpm-alpine
+RUN apk add --no-cache mariadb mariadb-client nginx tini bash su-exec libcap curl openssl tzdata \
+ && docker-php-ext-install pdo_mysql \
+ && addgroup -S helenatrix && adduser -S -G helenatrix helenatrix \
+ && mkdir -p /run/nginx /run/mysqld /app \
+ && ln -s /data/tls /etc/helenatrix-tls && ln -s /data/web /var/lib/helenatrix-web \
+ && for dir in config storage uploads ftp backups external-storage external-backups updates; do ln -s /data/$dir /app/$dir; done
+COPY --from=builder /server /usr/local/bin/helenatrix-server
+RUN setcap cap_net_bind_service=+ep /usr/local/bin/helenatrix-server
+COPY LICENSE /usr/share/licenses/helenatrix/LICENSE
+COPY database /opt/helenatrix-database
+COPY web /var/www/html
+COPY docker/web/php-helenatrix.ini /usr/local/etc/php/conf.d/
+COPY docker/web/nginx-helenatrix.conf /etc/nginx/nginx.conf
+COPY docker/web/entrypoint-helenatrix.sh /opt/init-web
+COPY docker/aio/ /opt/aio/
+COPY scripts/docker/ /opt/scripts/docker/
+RUN apk add --no-cache coreutils tar util-linux-misc findutils \
+ && chmod +x /opt/scripts/docker/*.sh
+RUN sed -i 's/127.0.0.1:9000/unix:\/run\/helenatrix-fpm.sock/g' /etc/nginx/nginx.conf \
+ && cp /opt/aio/pool.conf /usr/local/etc/php-fpm.d/zzz-helenatrix.conf
+WORKDIR /app
+VOLUME /data
+STOPSIGNAL SIGTERM
+EXPOSE 69/udp 21 22 8080 8443
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 CMD ["sh","/opt/aio/health.sh"]
+ENTRYPOINT ["/sbin/tini","--","/bin/bash","/opt/aio/start.sh"]
+CMD []

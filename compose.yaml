@@ -1,0 +1,116 @@
+name: helenatrix
+
+x-logging: &helenatrix-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  database:
+    image: ${HELENATRIX_DATABASE_IMAGE:-helenatrix-database:local}
+    build:
+      context: .
+      dockerfile: docker/database/Dockerfile
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: helenatrix
+      MARIADB_USER: helenatrix
+      MARIADB_PASSWORD: ${HELENATRIX_DB_PASSWORD:?Set HELENATRIX_DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${HELENATRIX_DB_ROOT_PASSWORD:?Set HELENATRIX_DB_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${HELENATRIX_DB_PORT:-3307}:3306"
+    volumes:
+      - helenatrix-database:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+    logging: *helenatrix-logging
+
+  server:
+    image: ${HELENATRIX_SERVER_IMAGE:-helenatrix-server:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        HELENATRIX_VERSION: ${HELENATRIX_VERSION:-v0.9.0.0}
+    restart: unless-stopped
+    network_mode: host
+    command: ["-address", "${HELENATRIX_TFTP_ADDRESS:-0.0.0.0:69}", "-api-address", "127.0.0.1:8081", "-root", "/app/storage", "-upload-root", "/app/uploads", "-config", "/app/config/helenatrix.json", "-storages", "/app/config/storages.json", "-storage-allowed-roots", "/app/storage,/app/uploads,/app/ftp,/app/external-storage", "-installation-id", "/app/config/installation-id", "-backup-dir", "/app/backups", "-ftp-config", "/app/config/ftp.json", "-ftp-users", "/app/config/ftp-users.json", "-sftp-config", "/app/config/sftp.json", "-update-manifest-url", "${HELENATRIX_UPDATE_MANIFEST_URL:-}", "-update-channel", "${HELENATRIX_UPDATE_CHANNEL:-stable}", "-update-token", "${HELENATRIX_UPDATE_TOKEN:-}", "-update-public-key", "${HELENATRIX_UPDATE_PUBLIC_KEY:-}", "-update-staging-dir", "/app/updates", "-update-allow-http=${HELENATRIX_UPDATE_ALLOW_HTTP:-false}"]
+    volumes:
+      - helenatrix-config:/app/config
+      - helenatrix-storage:/app/storage
+      - helenatrix-uploads:/app/uploads
+      - helenatrix-ftp:/app/ftp
+      - "${HELENATRIX_EXTERNAL_STORAGE_HOST_PATH:-./external-storage}:/app/external-storage:rw"
+      - "${HELENATRIX_BACKUP_HOST_PATH:-./backups}:/app/backups:ro"
+      - "${HELENATRIX_EXTERNAL_BACKUP_HOST_PATH:-./external-backups}:/app/external-backups:rw"
+      - helenatrix-updates:/app/updates
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8081/api/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    cap_add:
+      - NET_BIND_SERVICE
+    group_add:
+      - "${HELENATRIX_BACKUP_READER_GID:-20001}"
+    logging: *helenatrix-logging
+
+  web:
+    image: ${HELENATRIX_WEB_IMAGE:-helenatrix-web:local}
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      database:
+        condition: service_healthy
+      server:
+        condition: service_healthy
+    environment:
+      HELENATRIX_API_URL: http://127.0.0.1:8081
+      HELENATRIX_DB_DSN: mysql:host=127.0.0.1;port=${HELENATRIX_DB_PORT:-3307};dbname=helenatrix;charset=utf8mb4
+      HELENATRIX_DB_USER: helenatrix
+      HELENATRIX_DB_PASSWORD: ${HELENATRIX_DB_PASSWORD:?Set HELENATRIX_DB_PASSWORD in .env}
+      HELENATRIX_SESSION_PATH: /
+      HELENATRIX_TRUST_PROXY: ${HELENATRIX_TRUST_PROXY:-false}
+      HELENATRIX_HTTP_PORT: ${HELENATRIX_HTTP_PORT:-8080}
+      HELENATRIX_HTTPS_PORT: ${HELENATRIX_HTTPS_PORT:-8443}
+      HELENATRIX_TLS_IP: ${HELENATRIX_TLS_IP:-}
+      HELENATRIX_OIDC_ENABLED: ${HELENATRIX_OIDC_ENABLED:-false}
+      HELENATRIX_OIDC_ISSUER: ${HELENATRIX_OIDC_ISSUER:-}
+      HELENATRIX_OIDC_CLIENT_ID: ${HELENATRIX_OIDC_CLIENT_ID:-}
+      HELENATRIX_OIDC_CLIENT_SECRET: ${HELENATRIX_OIDC_CLIENT_SECRET:-}
+      HELENATRIX_OIDC_REDIRECT_URI: ${HELENATRIX_OIDC_REDIRECT_URI:-}
+      HELENATRIX_OIDC_LABEL: ${HELENATRIX_OIDC_LABEL:-Mit SSO anmelden}
+      HELENATRIX_OIDC_ADMIN_GROUP: ${HELENATRIX_OIDC_ADMIN_GROUP:-}
+      HELENATRIX_OIDC_USERNAME_CLAIM: ${HELENATRIX_OIDC_USERNAME_CLAIM:-preferred_username}
+      HELENATRIX_OIDC_DISPLAY_NAME_CLAIM: ${HELENATRIX_OIDC_DISPLAY_NAME_CLAIM:-name}
+      HELENATRIX_OIDC_EMAIL_CLAIM: ${HELENATRIX_OIDC_EMAIL_CLAIM:-email}
+      HELENATRIX_OIDC_GROUPS_CLAIM: ${HELENATRIX_OIDC_GROUPS_CLAIM:-groups}
+      HELENATRIX_OIDC_SCOPES: ${HELENATRIX_OIDC_SCOPES:-openid profile email}
+      HELENATRIX_OIDC_ALLOW_HTTP: ${HELENATRIX_OIDC_ALLOW_HTTP:-false}
+      HELENATRIX_OIDC_CONFIG_PATH: /var/lib/helenatrix-web/oidc.json
+    volumes:
+      - helenatrix-tls:/etc/helenatrix-tls
+      - helenatrix-web-config:/var/lib/helenatrix-web
+    security_opt:
+      - no-new-privileges:true
+    logging: *helenatrix-logging
+
+volumes:
+  helenatrix-config:
+  helenatrix-storage:
+  helenatrix-uploads:
+  helenatrix-ftp:
+  helenatrix-database:
+  helenatrix-tls:
+  helenatrix-web-config:
+  helenatrix-updates:

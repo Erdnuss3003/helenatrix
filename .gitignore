@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+config/
+storage/
+uploads/
+backups/
+external-*/
+secrets/
+*.pem
+*.key
+*.log
+*.tar.gz*
+*.exe
+.cache/
+bin/
+compose.override.*
