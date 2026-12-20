@@ -13,6 +13,8 @@ Serve firmware, collect device backups and watch transfers live from one web con
 [![Docker Hub](https://img.shields.io/badge/Docker_Hub-linux%2Famd64-1675D1?logo=docker&logoColor=white)](https://hub.docker.com/r/erdnuss3003/helenatrix)
 [![AGPL v3 only](https://img.shields.io/badge/license-AGPL--3.0--only-16826D)](LICENSE)
 
+**[Documentation / Wiki](https://github.com/Erdnuss3003/helenatrix/wiki)** · [English guide](https://github.com/Erdnuss3003/helenatrix/wiki/EN-Install) · [Deutsche Anleitung](https://github.com/Erdnuss3003/helenatrix/wiki/DE-Install)
+
 [Quick start](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [API](#api) · [Backups](#backups) · [Release notes](CHANGELOG.md)
 
 </div>
