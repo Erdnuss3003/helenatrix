@@ -2,7 +2,7 @@
     'use strict';
 
     const apiBase = window.HELENATRIX_CONFIG?.apiBase || 'api-proxy.php?resource=';
-    const locale = window.HELENATRIX_I18N?.locale || 'de-DE';
+    const locale = window.HELENATRIX_I18N?.locale || 'en-GB';
     const elements = {
         activeRows: document.getElementById('activeTransferRows'),
         historyRows: document.getElementById('historyTransferRows'),

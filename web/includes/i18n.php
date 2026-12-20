@@ -11,8 +11,8 @@ function languageCookiePath(): string
 
 function currentLanguage(): string
 {
-    $language = (string) ($_COOKIE['helenatrix_language'] ?? 'de');
-    return in_array($language, HELENATRIX_SUPPORTED_LANGUAGES, true) ? $language : 'de';
+    $language = $_COOKIE['helenatrix_language'] ?? 'en';
+    return in_array($language, HELENATRIX_SUPPORTED_LANGUAGES, true) ? $language : 'en';
 }
 
 function setCurrentLanguage(string $language): void

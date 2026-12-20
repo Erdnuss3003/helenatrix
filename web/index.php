@@ -18,7 +18,7 @@ $language = currentLanguage();
     <title><?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/app.css?v=0903-nav1">
-    <script src="assets/i18n.js?v=20260813-8" defer></script>
+    <script src="assets/i18n.js?v=en-default-1" defer></script>
 </head>
 <body data-api-base="<?= htmlspecialchars($apiBase, ENT_QUOTES, 'UTF-8') ?>">
     <div class="app-shell">

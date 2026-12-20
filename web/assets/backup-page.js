@@ -2,7 +2,7 @@
     'use strict';
     const $ = (id) => document.getElementById(id);
     const csrfToken = window.HELENATRIX_BACKUPS?.csrfToken || '';
-    const locale = window.HELENATRIX_I18N?.locale || 'de-DE';
+    const locale = window.HELENATRIX_I18N?.locale || 'en-GB';
     const rows = $('backupRows');
     const alert = $('backupAlert');
     let busy = false;

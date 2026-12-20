@@ -5,7 +5,7 @@
     const csrfToken = window.HELENATRIX_CONFIG?.csrfToken || '';
     const canWriteFiles = Boolean(window.HELENATRIX_CONFIG?.canWriteFiles);
     const isAdmin = Boolean(window.HELENATRIX_CONFIG?.isAdmin);
-    const locale = window.HELENATRIX_I18N?.locale || 'de-DE';
+    const locale = window.HELENATRIX_I18N?.locale || 'en-GB';
     const tr = window.tftpTranslate || ((value) => value);
     const $ = (id) => document.getElementById(id);
     const elements = {

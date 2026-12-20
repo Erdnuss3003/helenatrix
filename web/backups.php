@@ -6,7 +6,7 @@ $language = currentLanguage();
 ?>
 <!doctype html><html lang="<?= htmlspecialchars($language, ENT_QUOTES, 'UTF-8') ?>"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<title>Backups · Helenatrix</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/app.css?v=0903-nav1"><script src="assets/i18n.js?v=20260818-3" defer></script>
+<title>Backups · Helenatrix</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/app.css?v=0903-nav1"><script src="assets/i18n.js?v=en-default-1" defer></script>
 </head><body><div class="app-shell"><aside class="sidebar">
 <a class="brand" href="./"><span class="brand-mark">T</span><span><strong>Helenatrix</strong><small>Administration</small></span></a>
 <nav class="navigation" aria-label="Hauptnavigation"><a class="nav-item" href="./"><span class="nav-icon">⌂</span> Dashboard</a><a class="nav-item" href="transfers.php"><span class="nav-icon">⇄</span> Transfers</a><a class="nav-item" href="storage.php"><span class="nav-icon">▤</span> Dateien</a><a class="nav-item" href="admin.php"><span class="nav-icon">⚙</span> Benutzer</a><a class="nav-item" href="config.php"><span class="nav-icon">≡</span> Konfiguration</a><a class="nav-item active" href="backups.php"><span class="nav-icon">↻</span> Backups</a></nav>
