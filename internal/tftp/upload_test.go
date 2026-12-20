@@ -12,12 +12,68 @@ import (
 	"time"
 )
 
+func TestDuplicateWRQAtCapacity(t *testing.T) {
+	s, err := NewServer(Config{Address: "127.0.0.1:0", Root: t.TempDir(), UploadRoot: t.TempDir(), UploadsEnabled: true, Timeout: time.Second, Retries: 3, MaxTransfers: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	go s.Serve(t.Context())
+	end := time.Now().Add(2 * time.Second)
+	for !s.Status().Running && time.Now().Before(end) {
+		time.Sleep(time.Millisecond)
+	}
+	addr, err := net.ResolveUDPAddr("udp", s.Status().Address)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	_ = c.SetDeadline(time.Now().Add(4 * time.Second))
+	wrq := append([]byte{0, opWRQ}, []byte("repeat.bin\x00octet\x00")...)
+	buf := make([]byte, 128)
+	var peer *net.UDPAddr
+	for range 2 {
+		if _, err := c.WriteToUDP(wrq, addr); err != nil {
+			t.Fatal(err)
+		}
+		n, from, err := c.ReadFromUDP(buf)
+		if err != nil || !bytes.Equal(buf[:n], acknowledgementPacket(0)) || (peer != nil && peer.String() != from.String()) {
+			t.Fatalf("expected ACK from original transfer, got %x (%v)", buf[:n], err)
+		}
+		peer = from
+	}
+	if _, err := c.WriteToUDP(dataPacket(1, []byte("ok")), peer); err != nil {
+		t.Fatal(err)
+	}
+	if n, _, err := c.ReadFromUDP(buf); err != nil || !bytes.Equal(buf[:n], acknowledgementPacket(1)) {
+		t.Fatal("missing final ACK", err)
+	}
+}
+
 func TestMultiBlockUploadWithOptions(t *testing.T) {
+	testMultiBlockUpload(t, false)
+}
+
+func TestUploadAckAfterSlowCommit(t *testing.T) {
+	testMultiBlockUpload(t, true)
+}
+
+func testMultiBlockUpload(t *testing.T, slow bool) {
 	uploadRoot := t.TempDir()
-	server, err := NewServer(Config{
+	cfg := Config{
 		Root: t.TempDir(), UploadRoot: uploadRoot, UploadsEnabled: true,
 		Timeout: time.Second, Retries: 2, MaxTransfers: 2, Logger: log.New(io.Discard, "", 0),
-	})
+	}
+	if slow {
+		cfg.WriteCommit = func(_, _ string, _ int64, commit func() error) error {
+			time.Sleep(cfg.Timeout + 50*time.Millisecond)
+			return commit()
+		}
+	}
+	server, err := NewServer(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}

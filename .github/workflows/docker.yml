@@ -34,6 +34,6 @@ jobs:
           docker tag helenatrix:aio "$image"
           docker push "$image"
           version="$(cat VERSION)"
-          test "$version" = v0.9.0.2
+          test "$version" = v0.9.0.3
           docker tag "$image" "$NS/helenatrix:$version"
           docker push "$NS/helenatrix:$version"

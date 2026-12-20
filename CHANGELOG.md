@@ -1,3 +1,13 @@
+# v0.9.0.3 — Public beta
+
+- TFTP: Ignore duplicate write requests from the same client endpoint while the original upload is active. Refresh the final ACK deadline after disk sync and quota checks.
+- SFTP: Allow brief connection bursts to wait for closing sessions without raising the configured connection limit.
+- Added regression tests for duplicate uploads, delayed commits and bounded SFTP admission.
+
+**Linux amd64:** `docker pull erdnuss3003/helenatrix:v0.9.0.3`
+
+For isolated evaluation, not production. [Installation guide](https://github.com/Erdnuss3003/helenatrix/blob/v0.9.0.3/README.md#quick-start)
+
 # v0.9.0.2 — Public beta
 
 This release removes the built-in update service, its scheduler, web controls, API endpoints and token permissions. Helenatrix no longer contacts an update server or sends it an installation ID or version. No license activation is required. Optional integrations still contact the destinations you configure.

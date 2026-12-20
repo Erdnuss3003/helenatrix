@@ -96,6 +96,10 @@ func (s *Server) handleWriteRequest(client *net.UDPAddr, request request, config
 			}
 		}
 	}
+	// File sync and quota checks can outlive the last DATA deadline.
+	if received {
+		_ = conn.SetWriteDeadline(time.Now().Add(transfer.timeout))
+	}
 	if transferErr == nil {
 		removeTemporary = false
 		// A full final block is followed by a zero-length DATA packet.

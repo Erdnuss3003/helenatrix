@@ -77,6 +77,7 @@ type Server struct {
 	uploadRootMu       sync.RWMutex
 	uploadRoot         string
 	uploadTargetMu     sync.Mutex
+	pendingWrites      sync.Map
 	uploadTargets      map[string]struct{}
 	limitMu            sync.Mutex
 	activeSlots        int
@@ -249,12 +250,27 @@ func (s *Server) serveListener(ctx context.Context) error {
 			continue
 		}
 		request := append([]byte(nil), buffer[:n]...)
+		// Retransmitted WRQs must not compete with their own active upload.
+		// The existing transfer socket retransmits the initial ACK/OACK.
+		var key string
+		if len(request) >= 2 && binary.BigEndian.Uint16(request) == opWRQ {
+			key = client.String() + "\x00" + string(request)
+			if _, duplicate := s.pendingWrites.LoadOrStore(key, struct{}{}); duplicate {
+				continue
+			}
+		}
 		if s.tryAcquireSlot() {
 			go func() {
 				defer s.releaseSlot()
+				if key != "" {
+					defer s.pendingWrites.Delete(key)
+				}
 				s.handleRequest(client, request)
 			}()
 		} else {
+			if key != "" {
+				s.pendingWrites.Delete(key)
+			}
 			config.Logger.Printf("request rejected client=%s reason=transfer limit reached", client)
 			s.sendListenerError(client, errUndefined, "server busy")
 		}

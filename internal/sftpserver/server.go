@@ -164,12 +164,28 @@ func (s *Server) acceptLoop(ln net.Listener) {
 			s.logger.Printf("SFTP accept error: %v", err)
 			continue
 		}
-		if s.active.Load() >= int64(s.Config().MaxConnections) {
+		if !s.acquireConnection(ln, 500*time.Millisecond) {
 			_ = conn.Close()
 			continue
 		}
-		s.active.Add(1)
 		go func() { defer s.active.Add(-1); defer conn.Close(); s.handle(conn) }()
+	}
+}
+
+// Keep at most one accepted socket waiting per listener. Leave the rest in
+// the bounded TCP backlog while previous SSH sessions finish closing.
+func (s *Server) acquireConnection(ln net.Listener, wait time.Duration) bool {
+	until := time.Now().Add(wait)
+	for {
+		s.mu.RLock()
+		valid := s.running && s.listener == ln
+		n := s.active.Load()
+		ok := valid && n < int64(s.config.MaxConnections) && s.active.CompareAndSwap(n, n+1)
+		s.mu.RUnlock()
+		if ok || !valid || !time.Now().Before(until) {
+			return ok
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
 }
 func (s *Server) handle(conn net.Conn) {
