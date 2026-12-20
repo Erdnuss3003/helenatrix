@@ -4,31 +4,48 @@
 
 # Helenatrix
 
-**One web console for TFTP, FTP, FTPS and SFTP.**
+**TFTP, FTP, FTPS and SFTP in one self-hosted Docker container.**
 
-Manage file transfers, storage and access rules on your own Linux server.
+Serve firmware, collect device backups and watch transfers live from one web console.
 
 [![Docker build and tests](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml)
 [![Public beta v0.9.0.4](https://img.shields.io/badge/public_beta-v0.9.0.4-7268E8)](https://github.com/Erdnuss3003/helenatrix/releases/tag/v0.9.0.4)
 [![Docker Hub](https://img.shields.io/badge/Docker_Hub-linux%2Famd64-1675D1?logo=docker&logoColor=white)](https://hub.docker.com/r/erdnuss3003/helenatrix)
 [![AGPL v3 only](https://img.shields.io/badge/license-AGPL--3.0--only-16826D)](LICENSE)
 
-[Quick start](#quick-start) · [Features](#features) · [API](#api) · [Backups](#backups) · [Release notes](CHANGELOG.md)
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [API](#api) · [Backups](#backups) · [Release notes](CHANGELOG.md)
 
 </div>
 
----
+## Screenshots
 
-Use Helenatrix to serve firmware to network devices, collect configuration backups or exchange files with automated systems. The transfer services, web console and MariaDB run together in **one container**. All features are included without an activation key.
+[![Helenatrix dashboard showing service health, transfer counts, backup and restore checks, and resource usage](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png)
+
+**Check the server at a glance.** See whether TFTP is online, how many transfers are active and when the last restore rehearsal succeeded. The charts show the last five minutes of CPU, memory and network activity.
+
+<details>
+<summary><strong>See live transfers across all four protocols</strong></summary>
+
+Filter out the noise of completed jobs: active transfers show the file, client, direction, progress and speed, with recent results in a separate table below.
+
+[![Live TFTP, FTP, FTPS and SFTP transfers with progress bars and a separate transfer history](docs/screenshots/transfers.png)](docs/screenshots/transfers.png)
+
+</details>
+
+*Screenshots from the web console with simulated data. Click an image for full size.*
+
+## What can you do with Helenatrix?
+
+| Workflow | Example |
+| :--- | :--- |
+| **Provision network devices** | Serve firmware over TFTP to a dedicated subnet without granting upload access. |
+| **Collect configuration backups** | Give devices an SFTP upload destination separate from your firmware files. |
+| **Automate operations** | Read service status with a scoped API token and forward events to your syslog server. |
+
+The transfer services, web console and MariaDB run together. No separate database installation, activation key or vendor account is required.
 
 > [!IMPORTANT]
 > **Public beta · v0.9.0.4** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
-
-## Privacy and updates
-
-Helenatrix v0.9.0.4 has no built-in updater, license activation or vendor telemetry. It does not send an installation ID to a release server. The local installation ID is retained for backup compatibility. Optional integrations such as OIDC, syslog, time checks and remote backups communicate with the destinations you configure. Transfer clients and administrators still connect to the services you enable.
-
-Upgrades are manual: review the release notes, back up your data and replace the image with a verified release. These changes do not modify older published tags or running containers.
 
 ## Quick start
 
@@ -113,6 +130,12 @@ See the [API routes and required permissions](web/api/v1/index.php). Keep restor
 - **Protect the recovery key.** Store a secure copy of `/data/backup.key` separately from encrypted backups.
 - **Plan for recovery.** Application backups cover MariaDB, service configuration, storage, uploads and FTP files. For full disaster recovery, also back up the entire volume with the container stopped, including TLS, web settings and credentials.
 - **Test before relying on backups.** Protect external mounts separately. Restore only trusted archives. The legacy three-service development setup uses separate volumes and requires a planned migration.
+
+## Privacy and updates
+
+Helenatrix has no built-in updater, license activation or vendor telemetry. It does not send an installation ID to a release server. The local installation ID is retained for backup compatibility. Optional integrations such as OIDC, syslog, time checks and remote backups communicate with the destinations you configure.
+
+Upgrades are manual: review the [release notes](CHANGELOG.md), back up your data and replace the image with a verified release. Pulling `latest` does not change a running container.
 
 ## Build from source
 
