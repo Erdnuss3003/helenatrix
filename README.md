@@ -19,18 +19,31 @@ Serve firmware, collect device backups and watch transfers live from one web con
 
 ## Screenshots
 
+[Dashboard](#dashboard) · [Live transfers](#live-transfers) · [File manager](#file-manager) · [Access rules](#access-rules)
+
+### Dashboard
+
 [![Helenatrix dashboard showing service health, transfer counts, backup and restore checks, and resource usage](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png)
 
 **Check the server at a glance.** See whether TFTP is online, how many transfers are active and when the last restore rehearsal succeeded. The charts show the last five minutes of CPU, memory and network activity.
 
-<details>
-<summary><strong>See live transfers across all four protocols</strong></summary>
+### Live transfers
 
-Filter out the noise of completed jobs: active transfers show the file, client, direction, progress and speed, with recent results in a separate table below.
+Track TFTP, FTP, FTPS and SFTP transfers in one view. Each row shows the client, direction, progress and speed. Completed and failed transfers appear separately below.
 
 [![Live TFTP, FTP, FTPS and SFTP transfers with progress bars and a separate transfer history](docs/screenshots/transfers.png)](docs/screenshots/transfers.png)
 
-</details>
+### File manager
+
+Select a storage location, drag files into the upload area, then download, rename or delete files from the grid.
+
+[![File manager with the Firmware storage selected, a drag-and-drop upload area and six example files](docs/screenshots/files.png)](docs/screenshots/files.png)
+
+### Access rules
+
+Drag rules into priority order and choose permissions for each network, storage location and protocol. The first matching rule decides. Unmatched requests are blocked.
+
+[![Access control list allowing TFTP firmware downloads, SFTP backup uploads and FTPS image downloads for separate networks](docs/screenshots/acl.png)](docs/screenshots/acl.png)
 
 *Screenshots from the web console with simulated data. Click an image for full size.*
 
