@@ -9,7 +9,7 @@
 Serve firmware, collect device backups and watch transfers live from one web console.
 
 [![Docker build and tests](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/Erdnuss3003/helenatrix/actions/workflows/docker.yml)
-[![Public beta v0.9.0.4](https://img.shields.io/badge/public_beta-v0.9.0.4-7268E8)](https://github.com/Erdnuss3003/helenatrix/releases/tag/v0.9.0.4)
+[![Public beta v0.9.0.5](https://img.shields.io/badge/public_beta-v0.9.0.5-7268E8)](https://github.com/Erdnuss3003/helenatrix/releases/tag/v0.9.0.5)
 [![Docker Hub](https://img.shields.io/badge/Docker_Hub-linux%2Famd64-1675D1?logo=docker&logoColor=white)](https://hub.docker.com/r/erdnuss3003/helenatrix)
 [![AGPL v3 only](https://img.shields.io/badge/license-AGPL--3.0--only-16826D)](LICENSE)
 
@@ -60,7 +60,7 @@ Drag rules into priority order and choose permissions for each network, storage 
 The transfer services, web console and MariaDB run together. No separate database installation, activation key or vendor account is required.
 
 > [!IMPORTANT]
-> **Public beta · v0.9.0.4** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
+> **Public beta · v0.9.0.5** is for evaluation in an isolated network. Long-term operation and migration from earlier builds have not been validated. Start with a fresh volume and test data.
 
 ## Quick start
 
@@ -77,7 +77,7 @@ Use a dedicated **Linux x86-64** host with Docker Engine. The container uses hos
 
 ### 2. Start the container
 
-For new installations use `erdnuss3003/helenatrix:latest`. This tag follows the newest public beta and does not update running containers automatically. To pin this release, replace `:latest` with `:v0.9.0.4` in both commands.
+For new installations use `erdnuss3003/helenatrix:latest`. This tag follows the newest public beta and does not update running containers automatically. To pin this release, replace `:latest` with `:v0.9.0.5` in both commands.
 
 ```bash
 docker pull erdnuss3003/helenatrix:latest
@@ -160,7 +160,7 @@ Upgrades are manual: review the [release notes](CHANGELOG.md), back up your data
 Use Git, Docker Engine and the Go version specified in [go.mod](go.mod).
 
 ```bash
-git clone --branch v0.9.0.4 --depth 1 https://github.com/Erdnuss3003/helenatrix.git
+git clone --branch v0.9.0.5 --depth 1 https://github.com/Erdnuss3003/helenatrix.git
 cd helenatrix
 go test ./...
 docker build -f Dockerfile.aio -t helenatrix:aio .
@@ -181,4 +181,4 @@ Helenatrix is licensed under the [GNU Affero General Public License v3.0 only](L
 
 When running a modified version over a network, offer its users the corresponding source as required by section 13. Update the source links in the web interface to your exact version.
 
-[Source for the v0.9.0.4 Docker image](https://github.com/Erdnuss3003/helenatrix/tree/v0.9.0.4) · [Docker Hub](https://hub.docker.com/r/erdnuss3003/helenatrix) · [Releases](https://github.com/Erdnuss3003/helenatrix/releases)
+[Source for the v0.9.0.5 Docker image](https://github.com/Erdnuss3003/helenatrix/tree/v0.9.0.5) · [Docker Hub](https://hub.docker.com/r/erdnuss3003/helenatrix) · [Releases](https://github.com/Erdnuss3003/helenatrix/releases)

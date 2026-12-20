@@ -1,3 +1,12 @@
+# v0.9.0.5 — Public Beta
+
+- English is now the default for browsers without a valid language preference. Existing German and English preferences are preserved.
+- Expanded English translations for ACLs, storage, access tokens, OIDC, backups and transfer services.
+
+**Linux amd64:** `docker pull erdnuss3003/helenatrix:latest` or pin `erdnuss3003/helenatrix:v0.9.0.5`.
+
+For isolated evaluation, not production. [Installation guide](https://github.com/Erdnuss3003/helenatrix/blob/v0.9.0.5/README.md#quick-start) · [Wiki](https://github.com/Erdnuss3003/helenatrix/wiki)
+
 # v0.9.0.4 — Public beta
 
 - Moved the AGPLv3 source link to a separate section at the bottom of the sidebar for all signed-in users.
