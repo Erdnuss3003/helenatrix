@@ -1,3 +1,12 @@
+# v0.9.0.4 — Public beta
+
+- Moved the AGPLv3 source link to a separate section at the bottom of the sidebar for all signed-in users.
+- Removed Diagnostics from the navigation. The administrator-only diagnostics page remains available directly.
+
+**Linux amd64:** `docker pull erdnuss3003/helenatrix:latest` (newest public beta). Pin this release with `erdnuss3003/helenatrix:v0.9.0.4`.
+
+For isolated evaluation, not production. [Installation guide](https://github.com/Erdnuss3003/helenatrix/blob/v0.9.0.4/README.md#quick-start)
+
 # v0.9.0.3 — Public beta
 
 - TFTP: Ignore duplicate write requests from the same client endpoint while the original upload is active. Refresh the final ACK deadline after disk sync and quota checks.

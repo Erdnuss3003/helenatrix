@@ -38,7 +38,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        HELENATRIX_VERSION: ${HELENATRIX_VERSION:-v0.9.0.3}
+        HELENATRIX_VERSION: ${HELENATRIX_VERSION:-v0.9.0.4}
     restart: unless-stopped
     network_mode: host
     command: ["-address", "${HELENATRIX_TFTP_ADDRESS:-0.0.0.0:69}", "-api-address", "127.0.0.1:8081", "-root", "/app/storage", "-upload-root", "/app/uploads", "-config", "/app/config/helenatrix.json", "-storages", "/app/config/storages.json", "-storage-allowed-roots", "/app/storage,/app/uploads,/app/ftp,/app/external-storage", "-installation-id", "/app/config/installation-id", "-backup-dir", "/app/backups", "-ftp-config", "/app/config/ftp.json", "-ftp-users", "/app/config/ftp-users.json", "-sftp-config", "/app/config/sftp.json"]

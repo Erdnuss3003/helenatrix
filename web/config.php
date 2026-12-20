@@ -29,7 +29,7 @@ $language = currentLanguage();
     <meta name="color-scheme" content="dark">
     <title>Konfiguration · Helenatrix</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="assets/app.css?v=20260822-2">
+    <link rel="stylesheet" href="assets/app.css?v=0903-nav1">
     <script src="assets/i18n.js?v=20260822-1" defer></script>
 </head>
 <body data-api-base="<?= htmlspecialchars($apiBase, ENT_QUOTES, 'UTF-8') ?>">
@@ -43,9 +43,8 @@ $language = currentLanguage();
             <a class="nav-item" href="admin.php"><span class="nav-icon">⚙</span> Benutzer</a>
             <a class="nav-item active" href="config.php"><span class="nav-icon">≡</span> Konfiguration</a>
             <a class="nav-item" href="backups.php"><span class="nav-icon">↻</span> Backups</a>
-            <a class="nav-item" href="https://github.com/erdnuss3003/helenatrix">Quellcode · AGPLv3</a>
-            <a class="nav-item" href="support.php"><span class="nav-icon">⊕</span> Diagnose</a>
         </nav>
+        <div class="sidebar-source"><a class="nav-item" href="https://github.com/erdnuss3003/helenatrix">Quellcode · AGPLv3</a></div>
         <div class="sidebar-footer">
             <div class="user-summary"><strong><?= htmlspecialchars($user['display_name'], ENT_QUOTES, 'UTF-8') ?></strong><span><?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8') ?></span></div>
             <div class="connection-state"><span class="status-dot" id="connectionDot"></span><span id="connectionText">Verbindung wird geprüft</span></div>
